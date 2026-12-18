@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FBD3B0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>Arvind's Expenses</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#3B2A1E;background:#FFF6EE;
+  --card:#fff;--line:#F3E1D1;--soft:#FBEBDD;--soft-text:#6B4A33;--accent:#F2A766;--strong:#E8894A;--muted:#A08870;--label:#8A6A52}
+*{box-sizing:border-box}body{margin:0}
+.app{max-width:560px;margin:auto;padding:20px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:10px}
+.eyebrow{font-size:11px;letter-spacing:.5px;font-weight:600;color:#9A7A62}
+h1{font-size:24px;margin:2px 0 0}
+.who{font-size:12px;color:var(--muted);margin-top:3px}
+.ghost{background:var(--soft);color:var(--soft-text);border:0;border-radius:9px;padding:8px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.total{background:#FBD3B0;border-radius:18px;padding:18px 20px;margin-bottom:14px;color:#4A2C17}
+.total .eyebrow{color:#7A4E2D}.big{font-size:34px;font-weight:700;margin:4px 0}
+.total small{font-size:12px;color:#7A4E2D}
+.sync{font-size:11px;margin-top:6px;color:#7A4E2D}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 4px}
+label,.lbl{display:block;font-size:11px;font-weight:600;color:var(--label);margin:12px 0 6px;letter-spacing:.3px}
+input,select{width:100%;padding:11px 12px;border:1px solid #EEDACA;border-radius:10px;font:inherit;font-size:16px;background:#fff;color:#3B2A1E}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0}
+.amount{font-size:26px;font-weight:700}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.chip{border:0;border-radius:10px;padding:12px 6px;background:var(--soft);color:var(--soft-text);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.chip.on{background:var(--accent);color:#3B2A1E}
+.sugs{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.sug{background:#FFF1E4;border:1px solid #F5D3B5;color:#7A4E2D;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+.sug.on{background:var(--accent);border-color:var(--accent);color:#3B2A1E}
+.primary{width:100%;margin-top:14px;background:var(--strong);color:#fff;border:0;border-radius:11px;padding:13px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.primary:disabled{opacity:.6}
+.row2{display:flex;gap:8px}.row2>*{flex:1}
+.editing{background:#FFF1E4;border:1px dashed var(--accent);border-radius:10px;padding:8px 10px;font-size:13px;color:#7A4E2D;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+.sec{font-size:17px;font-weight:700;margin:20px 0 10px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.cathead{width:100%;background:transparent;border:0;padding:14px 16px;display:flex;align-items:center;gap:6px;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.cathead .name{font-weight:700;font-size:15px}
+.cathead .tot{flex:1;font-weight:800;font-size:15px;white-space:nowrap}
+.chev{color:var(--muted);transition:transform .15s;font-size:13px}.cat.open .chev{transform:rotate(180deg)}
+.entries{padding:0 16px 6px;display:none}.cat.open .entries{display:block}
+.entry{display:grid;grid-template-columns:1fr auto auto;gap:9px;align-items:center;padding:10px 0;border-top:1px solid #F6E8DC}
+.entry b{font-weight:600;font-size:14px}.entry small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.amt{font-weight:700;font-size:14px;white-space:nowrap}
+.acts{display:flex;gap:2px}
+.icon{background:transparent;border:0;color:#B08A6C;font-size:15px;padding:5px;cursor:pointer;border-radius:6px}
+.icon:hover{background:var(--soft)}
+.pending{font-size:10px;color:#B0702F;font-weight:600}
+.empty{color:var(--muted);font-size:13px;padding:8px 0 10px}
+.dl{width:100%;background:var(--accent);color:#3B2A1E;border:0;border-radius:11px;padding:12px;font:inherit;font-weight:700;cursor:pointer}
+.msg{font-size:13px;border-radius:9px;padding:9px 11px;margin:10px 0;display:none}
+.msg.show{display:block}.msg.ok{background:#EAF3DE;color:#27500A}.msg.err{background:#FCEBEB;color:#791F1F}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:16px}
+.login{max-width:380px;margin:12vh auto 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ============ UNLOCK ============ -->
+<main class="app login" id="lockView" hidden>
+  <div class="eyebrow">HOUSEHOLD MONEY TRACKER</div>
+  <h1>Arvind's Expenses</h1>
+  <form class="card" id="lockForm" style="margin-top:16px">
+    <h2>Enter your code</h2>
+    <label for="codeInput">SECRET CODE</label>
+    <input id="codeInput" type="password" autocomplete="current-password" required>
+    <button class="primary" id="unlockBtn" type="submit">Unlock</button>
+    <div class="msg" id="lockMsg"></div>
+  </form>
+</main>
+
+<!-- ============ APP ============ -->
+<main class="app" id="appView" hidden>
+  <header class="top">
+    <div><div class="eyebrow">HOUSEHOLD MONEY TRACKER</div><h1 id="monthTitle">Expenses</h1><div class="who">Arvind</div></div>
+    <button class="ghost" id="lockBtn">🔒 Lock</button>
+  </header>
+
+  <section class="total">
+    <div class="eyebrow">TOTAL THIS MONTH</div>
+    <div class="big" id="grand">₹0</div>
+    <small id="count">0 expenses</small>
+    <div class="sync" id="sync"></div>
+  </section>
+
+  <form class="card" id="addForm" novalidate>
+    <h2 id="formTitle">Add expense</h2>
+    <label for="amount">AMOUNT (₹)</label>
+    <input class="amount" id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0">
+    <div class="choices">
+      <button type="button" class="chip on" data-cat="Groceries">Groceries</button>
+      <button type="button" class="chip" data-cat="Shopping">Shopping</button>
+      <button type="button" class="chip" data-cat="Misc">Misc</button>
+    </div>
+    <div id="detailBox" hidden>
+      <label for="detail" id="detailLabel">WHAT IS IT FOR?</label>
+      <input id="detail" maxlength="60" autocomplete="off">
+      <div class="sugs" id="sugs"></div>
+    </div>
+    <label for="spentOn">DATE</label>
+    <input id="spentOn" type="date">
+    <div class="editing" id="editBar" hidden><span>Editing an expense</span><button type="button" class="ghost" id="cancelEdit">Cancel</button></div>
+    <button class="primary" id="submitBtn" type="submit">Submit expense</button>
+    <div class="msg" id="formMsg"></div>
+  </form>
+
+  <div class="sec" id="summaryTitle">Summary</div>
+  <div id="categories"></div>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Downloads</h2>
+    <button class="dl" id="dlCurrent" style="margin-top:10px">↓ Download this month (CSV)</button>
+    <div class="lbl">PREVIOUS MONTHS</div>
+    <div class="row2"><select id="monthPick"><option value="">Loading…</option></select>
+      <button class="ghost" id="dlPrev" style="flex:0 0 auto;padding:0 16px;font-size:14px">↓ CSV</button></div>
+    <div class="msg" id="dlMsg"></div>
+  </section>
+  <footer>Saved to Google Sheets</footer>
+</main>
+
+<script>
+/* ===================== CONFIG — paste your Web app URL ===================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwmZsEmVg3l1z8L1O0qLIEBkPhIwazdChcvB98-6mp-VIFVqBjLCS1L9_6QYVD4xptB4g/exec';   // https://script.google.com/macros/s/.../exec
+/* The secret code is NOT stored here. The app asks for it once and keeps it on this device. */
+/* ========================================================================= */
+
+const CATS = ['Groceries', 'Shopping', 'Misc'];
+const SHOP_DEFAULTS = ['Clothes', 'Gold', 'Personal', 'Electronics'];
+const K = {code: 'ae_code', queue: 'ae_queue', rows: 'ae_rows', sugs: 'ae_sugs', months: 'ae_months', open: 'ae_open'};
+const $ = id => document.getElementById(id);
+
+let code = '';
+let serverRows = [];      // live rows of the current month from the Sheet
+let queue = [];           // pending writes (survive reloads)
+let sugRows = [];         // recent Shopping/Misc details for suggestions
+let months = [];          // months that have data, newest first
+let chosen = 'Groceries', editingId = null;
+let flushing = false, failing = false, retryTimer = null, retryDelay = 2000, writeSeq = 0;
+let shownMonth = '';
+let openCats = new Set(read(K.open, []));
+
+/* ---------- small helpers ---------- */
+function read(key, dflt) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? dflt; } catch { return dflt; } }
+const fmt = n => '₹' + Number(n || 0).toLocaleString('en-IN', {maximumFractionDigits: 2});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const curMonth = () => today().slice(0, 7);
+const monthName = (m, withYear) => new Date(m + '-01T00:00').toLocaleDateString('en-IN', withYear ? {month: 'long', year: 'numeric'} : {month: 'long'});
+const shortDate = s => new Date(s + 'T00:00').toLocaleDateString('en-IN', {day: 'numeric', month: 'short'});
+const uuid = () => crypto.randomUUID ? crypto.randomUUID() :
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+function msg(id, text, kind = 'ok', ms = 3500) {
+  const el = $(id); el.textContent = text; el.className = 'msg show ' + kind;
+  clearTimeout(el._t); if (ms) el._t = setTimeout(() => el.className = 'msg', ms);
+}
+function save() {
+  localStorage.setItem(K.queue, JSON.stringify(queue));
+  localStorage.setItem(K.rows, JSON.stringify({month: curMonth(), rows: serverRows}));
+  localStorage.setItem(K.sugs, JSON.stringify(sugRows));
+  localStorage.setItem(K.months, JSON.stringify(months));
+}
+function loadCache() {
+  code = localStorage.getItem(K.code) || '';
+  queue = read(K.queue, []);
+  const c = read(K.rows, null); serverRows = c && c.month === curMonth() ? c.rows : [];
+  sugRows = read(K.sugs, []);
+  months = read(K.months, []);
+  shownMonth = curMonth();
+}
+
+/* ---------- talking to Apps Script ---------- */
+// text/plain keeps this a "simple" request, so the browser sends no CORS preflight.
+async function api(action, params = {}) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 30000);
+  try {
+    const res = await fetch(API_URL, {method: 'POST', redirect: 'follow', signal: ctl.signal,
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({...params, action, code})});
+    const text = await res.text();
+    try { return JSON.parse(text); }
+    catch { return {ok: false, code: 'ERROR', error: 'Unexpected reply from Google (check the deployment is "Anyone").'}; }
+  } finally { clearTimeout(t); }
+}
+
+/* ---------- apply a write to a list of rows (used for instant display) ---------- */
+function applyOp(rows, op, pending) {
+  const inMonth = d => d.slice(0, 7) === curMonth();
+  const row = id => ({id, date: op.date, amount: op.amount, category: op.category, detail: op.detail || '', created_at: op.at, pending});
+  if (op.type === 'add') {
+    if (inMonth(op.date) && !rows.some(r => r.id === op.id)) rows = [...rows, row(op.id)];
+  } else if (op.type === 'edit') {
+    rows = rows.filter(r => r.id !== op.id);
+    if (inMonth(op.date) && !rows.some(r => r.id === op.new_id)) rows = [...rows, row(op.new_id)];
+  } else if (op.type === 'delete') {
+    rows = rows.filter(r => r.id !== op.id);
+  }
+  return rows;
+}
+const viewRows = () => queue.reduce((rows, op) => applyOp(rows, op, true), serverRows.map(r => ({...r, pending: false})));
+
+/* ---------- rendering ---------- */
+function render() {
+  const rows = viewRows();
+  const m = curMonth();
+  $('monthTitle').textContent = monthName(m) + ' expenses';
+  $('summaryTitle').textContent = monthName(m) + ' summary';
+  $('dlCurrent').textContent = '↓ Download ' + monthName(m) + ' (CSV)';
+  const total = rows.reduce((s, r) => s + Number(r.amount), 0);
+  $('grand').textContent = fmt(total);
+  $('count').textContent = `${rows.length} ${rows.length === 1 ? 'expense' : 'expenses'} this month`;
+  $('sync').textContent = !queue.length ? 'All changes saved'
+    : (failing || !navigator.onLine) ? `Offline · ${queue.length} waiting` : 'Saving…';
+
+  $('categories').innerHTML = CATS.map(c => {
+    const list = rows.filter(r => r.category === c)
+      .sort((a, b) => b.date.localeCompare(a.date) || String(b.created_at).localeCompare(String(a.created_at)));
+    const sum = list.reduce((s, r) => s + Number(r.amount), 0);
+    const items = list.length ? list.map(r => `
+      <div class="entry">
+        <div><b>${esc(r.detail || c)}</b><small>${shortDate(r.date)}${r.pending ? ' · <span class="pending">syncing</span>' : ''}</small></div>
+        <span class="amt">${fmt(r.amount)}</span>
+        <span class="acts"><button class="icon" data-edit="${r.id}" title="Edit" aria-label="Edit">✎</button><button class="icon" data-del="${r.id}" title="Delete" aria-label="Delete">🗑</button></span>
+      </div>`).join('') : '<div class="empty">No entries yet this month.</div>';
+    return `<article class="cat ${openCats.has(c) ? 'open' : ''}" data-cat-card="${c}">
+      <button class="cathead" data-toggle="${c}" aria-expanded="${openCats.has(c)}">
+        <span class="name">${c}</span> <span class="tot">· Total ${fmt(sum)}</span><span class="chev">▼</span></button>
+      <div class="entries">${items}</div></article>`;
+  }).join('');
+  renderSugs();
+  renderMonths();
+}
+
+function renderMonths() {
+  const sel = $('monthPick'), keep = sel.value;
+  const prev = months.filter(m => m < curMonth());
+  sel.innerHTML = prev.length ? prev.map(m => `<option value="${m}">${monthName(m, true)}</option>`).join('')
+                              : '<option value="">No previous months yet</option>';
+  if (prev.includes(keep)) sel.value = keep;
+}
+
+function suggestionsFor(cat) {
+  const score = new Map();
+  const now = Date.now();
+  sugRows.filter(r => r.category === cat && r.detail).forEach(r => {
+    const key = r.detail.trim().toLowerCase();
+    const age = (now - new Date(r.created_at).getTime()) / 864e5;
+    const s = score.get(key) || {label: r.detail.trim(), n: 0};
+    s.n += 1 + Math.max(0, 1 - (age || 0) / 90);   // frequent + recent wins
+    score.set(key, s);
+  });
+  const list = [...score.values()].sort((a, b) => b.n - a.n).map(s => s.label);
+  if (cat === 'Shopping') SHOP_DEFAULTS.forEach(d => { if (!list.some(x => x.toLowerCase() === d.toLowerCase())) list.push(d); });
+  return list.slice(0, 8);
+}
+function renderSugs() {
+  if (chosen === 'Groceries') return;
+  const cur = $('detail').value.trim().toLowerCase();
+  $('sugs').innerHTML = suggestionsFor(chosen).map(s =>
+    `<button type="button" class="sug ${s.toLowerCase() === cur ? 'on' : ''}" data-sug="${esc(s)}">${esc(s)}</button>`).join('');
+}
+function setCat(c) {
+  chosen = c;
+  document.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('on', b.dataset.cat === c));
+  $('detailBox').hidden = c === 'Groceries';
+  $('detailLabel').textContent = c === 'Misc' ? 'WHAT IS IT FOR? (REQUIRED)' : 'TYPE (OPTIONAL)';
+  $('detail').placeholder = c === 'Misc' ? 'Electricity bill' : 'Clothes';
+  renderSugs();
+}
+function resetForm() {
+  editingId = null; $('amount').value = ''; $('detail').value = ''; $('spentOn').value = today();
+  $('spentOn').max = today(); $('editBar').hidden = true;
+  $('formTitle').textContent = 'Add expense'; $('submitBtn').textContent = 'Submit expense';
+  setCat('Groceries');
+}
+
+/* ---------- reads ---------- */
+function applyList(res) {
+  serverRows = res.rows || [];
+  sugRows = res.sugs || [];
+  months = res.months || [];
+  save(); render();
+}
+async function refresh() {
+  if (!code || flushing || queue.length) return;          // sync first, then read
+  const seq = writeSeq, month = curMonth();
+  let res;
+  try { res = await api('list', {month}); } catch { return; }   // offline: keep the cached copy
+  if (seq !== writeSeq || month !== curMonth() || queue.length) return;   // stale answer
+  if (res.ok) applyList(res);
+  else if (res.code === 'AUTH') needCode(res.error);
+}
+
+/* ---------- writes: instant on screen, synced in background with retries ---------- */
+function scheduleRetry() {
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(flush, retryDelay);
+  retryDelay = Math.min(retryDelay * 2, 60000);
+}
+async function flush() {
+  if (flushing || !queue.length || !code) return;
+  flushing = true; clearTimeout(retryTimer); render();
+  let ok = true;
+  while (queue.length) {
+    const op = queue[0];
+    let res;
+    try { res = await api(op.type, op); }
+    catch { ok = false; break; }                                 // network: keep it, retry later
+    if (res.ok) {
+      writeSeq++; failing = false; retryDelay = 2000;
+      serverRows = applyOp(serverRows, op, false);
+      if (op.type === 'add' || op.type === 'edit') {
+        if (op.date.slice(0, 7) < curMonth() && !months.includes(op.date.slice(0, 7))) months = [...months, op.date.slice(0, 7)].sort().reverse();
+      }
+      queue.shift(); save(); render();
+      continue;
+    }
+    if (res.code === 'BAD') {                                    // server said no: drop it and tell the user
+      queue.shift(); save(); render();
+      msg('formMsg', 'Not saved: ' + res.error, 'err', 8000);
+      continue;
+    }
+    if (res.code === 'AUTH') { flushing = false; needCode(res.error); return; }
+    ok = false; break;                                           // BUSY / ERROR / SETUP: retry later
+  }
+  flushing = false;
+  if (!ok) { failing = true; render(); scheduleRetry(); return; }
+  failing = false; render();
+  refresh();
+}
+function enqueue(op) {
+  op.at = new Date().toISOString();
+  queue.push(op); save(); render(); flush();
+}
+
+/* ---------- CSV ---------- */
+function downloadCsv(rows, m) {
+  rows = [...rows].sort((a, b) => a.date.localeCompare(b.date));
+  const lines = [['Date', 'Category', 'Details', 'Amount'],
+    ...rows.map(r => [r.date, r.category, r.detail || '', Number(r.amount)])];
+  const total = rows.reduce((s, r) => s + Number(r.amount), 0);
+  lines.push([], ['', '', 'Total', total]);
+  const csv = lines.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type: 'text/csv;charset=utf-8'}));
+  a.download = `arvind-expenses-${m}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => setCat(b.dataset.cat));
+$('detail').oninput = renderSugs;
+$('sugs').onclick = e => { const s = e.target.closest('[data-sug]'); if (s) { $('detail').value = s.dataset.sug; renderSugs(); } };
+$('spentOn').onclick = () => { try { $('spentOn').showPicker(); } catch {} };
+$('cancelEdit').onclick = resetForm;
+
+$('addForm').onsubmit = e => {
+  e.preventDefault();
+  const amount = Math.round(Number($('amount').value) * 100) / 100;
+  const detail = chosen === 'Groceries' ? '' : $('detail').value.trim();
+  const date = $('spentOn').value || today();
+  if (!(amount > 0)) return msg('formMsg', 'Enter an amount more than 0.', 'err');
+  if (chosen === 'Misc' && !detail) return msg('formMsg', 'Enter what this Misc expense is for.', 'err');
+  if (date > today()) return msg('formMsg', 'Date cannot be in the future.', 'err');
+  if (editingId) {
+    enqueue({type: 'edit', id: editingId, new_id: uuid(), date, amount, category: chosen, detail});
+    msg('formMsg', 'Expense updated.');
+  } else {
+    enqueue({type: 'add', id: uuid(), date, amount, category: chosen, detail});
+    msg('formMsg', date.slice(0, 7) === curMonth() ? 'Expense added.' : `Added to ${monthName(date.slice(0, 7), true)}.`);
+  }
+  if (detail) { sugRows.unshift({category: chosen, detail, created_at: new Date().toISOString()}); save(); }
+  resetForm();
+};
+
+$('categories').onclick = e => {
+  const t = e.target.closest('[data-toggle]');
+  if (t) {
+    const c = t.dataset.toggle;
+    openCats.has(c) ? openCats.delete(c) : openCats.add(c);
+    localStorage.setItem(K.open, JSON.stringify([...openCats]));
+    const card = t.closest('.cat'); card.classList.toggle('open'); t.setAttribute('aria-expanded', card.classList.contains('open'));
+    return;
+  }
+  const ed = e.target.closest('[data-edit]');
+  if (ed) {
+    const r = viewRows().find(x => x.id === ed.dataset.edit); if (!r) return;
+    editingId = r.id; setCat(r.category);
+    $('amount').value = r.amount; $('detail').value = r.detail || ''; $('spentOn').value = r.date;
+    $('editBar').hidden = false; $('formTitle').textContent = 'Edit expense'; $('submitBtn').textContent = 'Save changes';
+    renderSugs(); $('addForm').scrollIntoView({behavior: 'smooth'}); $('amount').focus();
+    return;
+  }
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    const r = viewRows().find(x => x.id === del.dataset.del); if (!r) return;
+    if (!confirm(`Delete ${r.detail || r.category} (${fmt(r.amount)})?`)) return;
+    if (editingId === r.id) resetForm();
+    enqueue({type: 'delete', id: r.id});
+    msg('formMsg', 'Expense deleted.');
+  }
+};
+
+$('dlCurrent').onclick = () => downloadCsv(viewRows(), curMonth());
+$('dlPrev').onclick = async () => {
+  const m = $('monthPick').value;
+  if (!m) return msg('dlMsg', 'Pick a month first.', 'err');
+  $('dlPrev').disabled = true;
+  try {
+    const res = await api('export', {month: m});
+    if (res.ok) downloadCsv(res.rows, m);
+    else if (res.code === 'AUTH') needCode(res.error);
+    else msg('dlMsg', 'Could not download: ' + res.error, 'err');
+  } catch { msg('dlMsg', 'Could not download. Check your internet and try again.', 'err'); }
+  $('dlPrev').disabled = false;
+};
+
+/* ---------- code / lock ---------- */
+function showLock(text, kind = 'err') {
+  $('appView').hidden = true; $('lockView').hidden = false;
+  $('codeInput').value = '';
+  if (text) msg('lockMsg', text, kind, 0); else $('lockMsg').className = 'msg';
+}
+// Server refused the code (changed in Script Properties): ask again, keep unsynced changes.
+function needCode(text) {
+  code = ''; localStorage.removeItem(K.code);
+  showLock((text === 'Wrong code.' ? 'Your saved code no longer works.' : text) + ' Enter the current code — unsynced changes are kept.');
+}
+$('lockBtn').onclick = () => {
+  if (queue.length && !confirm(`${queue.length} change(s) have not synced yet and will be lost. Lock anyway?`)) return;
+  [K.code, K.queue, K.rows, K.sugs, K.months].forEach(k => localStorage.removeItem(k));
+  code = ''; queue = []; serverRows = []; sugRows = []; months = [];
+  clearTimeout(retryTimer); failing = false;
+  showLock('Locked. Enter the code to open again.', 'ok');
+};
+$('lockForm').onsubmit = async e => {
+  e.preventDefault();
+  if (/PASTE-YOUR/.test(API_URL)) return msg('lockMsg', 'Paste your Web app URL into index.html first (see SETUP.md).', 'err', 0);
+  const tryCode = $('codeInput').value.trim();
+  if (!tryCode) return;
+  $('unlockBtn').disabled = true; $('unlockBtn').textContent = 'Checking…';
+  code = tryCode;
+  let res;
+  try { res = await api('list', {month: curMonth()}); }
+  catch { res = {ok: false, code: 'NET', error: 'Could not reach Google. Check your internet and try again.'}; }
+  $('unlockBtn').disabled = false; $('unlockBtn').textContent = 'Unlock';
+  if (!res.ok) { code = ''; return msg('lockMsg', res.error || 'Something went wrong.', 'err', 0); }
+  localStorage.setItem(K.code, code);
+  if (queue.length) { startApp(); }            // keep unsynced changes; flush, then refresh
+  else { applyList(res); startApp(true); }
+};
+
+/* ---------- month rollover: page resets to ₹0 on the 1st ---------- */
+function checkMonth() {
+  if (shownMonth === curMonth()) return;
+  shownMonth = curMonth();
+  serverRows = []; save();
+  if (!editingId) resetForm();
+  $('spentOn').max = today();
+  render(); refresh();
+}
+
+window.addEventListener('online', () => { retryDelay = 2000; flush(); refresh(); });
+window.addEventListener('offline', render);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && code) { checkMonth(); $('spentOn').max = today(); flush(); refresh(); } });
+setInterval(() => { if (code) checkMonth(); }, 30000);
+setInterval(() => { if (code && !document.hidden && !queue.length) refresh(); }, 60000);
+
+/* ---------- start ---------- */
+function startApp(skipRefresh) {
+  $('lockView').hidden = true; $('appView').hidden = false;
+  resetForm(); render();                     // cached data shows instantly
+  flush();
+  if (!skipRefresh) refresh();
+}
+loadCache();
+if (code) startApp(); else showLock('');
+</script>
+</body>
+</html>
